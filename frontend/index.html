@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>user@docker-sandbox $ ./lab_init</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.min.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="lab-shell">
+    <!-- Top CLI Tab Navigation -->
+    <header class="cli-header">
+      <nav class="cli-tabs" role="tablist" aria-label="Lab sections">
+        <button class="cli-tab active" data-tab="terminal" role="tab" aria-selected="true">[terminal]</button>
+        <button class="cli-tab" data-tab="containers" role="tab" aria-selected="false">containers</button>
+        <button class="cli-tab" data-tab="logs" role="tab" aria-selected="false">logs</button>
+        <button class="cli-tab" data-tab="config" role="tab" aria-selected="false">config</button>
+        <button class="cli-tab" data-tab="access" role="tab" aria-selected="false">access</button>
+      </nav>
+      <div class="cli-header-meta desktop-only">
+        <span id="header-counter" class="status-pill">[0/4] Containers Running</span>
+        <button id="toggle-sidebar-btn" class="icon-btn" title="Toggle sidebar">tree</button>
+      </div>
+    </header>
+
+    <!-- Greeting Banner (retro CLI aesthetic) -->
+    <section class="cli-banner">
+      <div class="banner-row">
+        <div class="prompt-line">
+          <span class="c-amber">user</span><span class="c-gray">@</span><span class="c-cyan">docker-sandbox</span>
+          <span class="c-amber">$</span>
+          <span class="c-white">./lab_init</span>
+        </div>
+        <div class="banner-actions">
+          <span id="mobile-counter" class="status-pill mobile-only">[0/4]</span>
+          <span id="ws-badge" class="ws-badge ws-connecting">● connecting</span>
+          <button id="clear-btn" class="cli-mini-btn" title="Clear terminal">clear</button>
+          <button id="reconnect-btn" class="cli-mini-btn" title="Reconnect terminal">reconnect</button>
+        </div>
+      </div>
+      <div class="comment-line">
+        // portable linux &amp; devops lab — кликните в область терминала справа и вводите команды
+      </div>
+    </section>
+
+    <!-- Main Content Views -->
+    <main class="cli-main">
+      <!-- TAB 1: TERMINAL (Split on desktop, full-screen on mobile) -->
+      <section id="tab-terminal" class="tab-panel active">
+        <div class="terminal-workspace">
+          <!-- Left Sidebar (Desktop: always visible unless collapsed) -->
+          <aside id="lab-sidebar" class="lab-sidebar">
+            <!-- Containers tree -->
+            <div class="sidebar-block">
+              <div class="block-header">
+                <span class="c-amber">📦 Services</span>
+                <span id="sidebar-counter" class="c-gray">[0/4] ▾</span>
+              </div>
+              <div class="comment-line block-sub">// core lab stack</div>
+              <ul id="sidebar-services" class="ascii-list"></ul>
+            </div>
+
+            <!-- Workspace & Git tree -->
+            <div class="sidebar-block">
+              <div class="block-header">
+                <span class="c-cyan">📁 /workspace</span>
+                <span id="sidebar-git-branch" class="c-gray">git: ...</span>
+              </div>
+              <div id="sidebar-git-status" class="comment-line block-sub">// clean working tree</div>
+              <ul id="sidebar-files" class="file-tree"></ul>
+            </div>
+
+            <!-- Quick practice commands -->
+            <div class="sidebar-block">
+              <div class="block-header">
+                <span class="c-amber">⚡ Quick Commands</span>
+                <span class="c-gray">// клик = запуск</span>
+              </div>
+              <div class="quick-cmds">
+                <button class="cmd-chip" data-cmd="help&#13;">help</button>
+                <button class="cmd-chip" data-cmd="ls -la&#13;">ls -la</button>
+                <button class="cmd-chip" data-cmd="git status&#13;">git status</button>
+                <button class="cmd-chip" data-cmd="docker ps&#13;">docker ps</button>
+                <button class="cmd-chip" data-cmd="nginx -t&#13;">nginx -t</button>
+                <button class="cmd-chip" data-cmd="cat README_LAB.md&#13;">README_LAB.md</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Terminal Column: real inline xterm.js terminal -->
+          <div class="terminal-column">
+            <div id="terminal-container" class="terminal-container" title="Click and type commands here"></div>
+
+            <!-- Mobile / Touch Helper Toolbar (scrollable strip) -->
+            <div class="touch-toolbar" aria-label="Terminal quick keys">
+              <button class="key-btn key-mod" data-mod="ctrl" aria-pressed="false">Ctrl</button>
+              <button class="key-btn" data-seq="&#27;">Esc</button>
+              <button class="key-btn key-mod" data-mod="shift" aria-pressed="false">Shift</button>
+              <button class="key-btn" data-seq="&#9;">Tab</button>
+              <span class="key-sep" aria-hidden="true"></span>
+              <button class="key-btn" data-seq="&#27;[D">←</button>
+              <button class="key-btn" data-seq="&#27;[B">↓</button>
+              <button class="key-btn" data-seq="&#27;[A">↑</button>
+              <button class="key-btn" data-seq="&#27;[C">→</button>
+              <span class="key-sep" aria-hidden="true"></span>
+              <button class="key-btn" data-seq="-">-</button>
+              <button class="key-btn" data-seq="/">/</button>
+              <button class="key-btn" data-seq="|">|</button>
+              <button class="key-btn" data-seq="~">~</button>
+              <button class="key-btn" data-seq="&gt;">&gt;</button>
+              <button class="key-btn" data-seq="&amp;">&amp;</button>
+              <span class="key-sep" aria-hidden="true"></span>
+              <button class="key-btn" data-seq="&#3;">Ctrl+C</button>
+              <button class="key-btn" data-action="paste">Paste</button>
+              <button class="key-btn" data-seq="&#27;[H">Home</button>
+              <button class="key-btn" data-seq="&#27;[F">End</button>
+              <button class="key-btn" data-seq="clear&#13;">clear</button>
+              <button class="key-btn" data-seq="ls -la&#13;">ls</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONTAINERS -->
+      <section id="tab-containers" class="tab-panel">
+        <div class="panel-scroll">
+          <div class="panel-section">
+            <div class="section-title-row">
+              <span class="c-amber">● Infrastructure Tree</span>
+              <button class="cli-mini-btn refresh-btn" data-target="containers">refresh</button>
+            </div>
+            <div class="comment-line">// состояние основных сервисов лаборатории</div>
+            <div id="containers-tree" class="tree-box"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title-row">
+              <span class="c-cyan">🐳 Sandbox Docker Containers (docker-dind)</span>
+            </div>
+            <div class="comment-line">// изолированная песочница: контейнеры, которые вы запускаете внутри терминала</div>
+            <pre id="sandbox-docker-ps" class="code-box">// loading...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOGS -->
+      <section id="tab-logs" class="tab-panel">
+        <div class="panel-scroll">
+          <div class="panel-section">
+            <div class="section-title-row">
+              <span class="c-amber">● Lab &amp; Service Logs</span>
+              <button class="cli-mini-btn refresh-btn" data-target="logs">refresh</button>
+            </div>
+            <div class="comment-line">// логи бэкенда, учебного Nginx внутри контейнера и история Git</div>
+
+            <div class="log-group">
+              <div class="log-label c-cyan">🐍 python-backend (/var/log/lab/backend.log)</div>
+              <pre id="log-backend" class="code-box">// loading...</pre>
+            </div>
+            <div class="log-group">
+              <div class="log-label c-amber">🌿 workspace git log --oneline</div>
+              <pre id="log-git" class="code-box">// loading...</pre>
+            </div>
+            <div class="log-group">
+              <div class="log-label c-gray">🌐 inner nginx (/var/log/nginx/error.log)</div>
+              <pre id="log-nginx-err" class="code-box">// loading...</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CONFIG + PRACTICE CHEAT SHEETS -->
+      <section id="tab-config" class="tab-panel">
+        <div class="panel-scroll">
+          <div class="panel-section">
+            <div class="section-title-row">
+              <span class="c-amber">● Environment &amp; Installed Tools</span>
+              <button class="cli-mini-btn refresh-btn" data-target="config">refresh</button>
+            </div>
+            <div class="comment-line">// всё готово для практики без дополнительной установки</div>
+            <div id="config-tools" class="kv-grid"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title-row">
+              <span class="c-cyan">● Шпаргалка для новичков (кликните на команду, чтобы выполнить)</span>
+            </div>
+            <div class="comment-line">// нажмите на любую команду — она сразу отправится в терминал</div>
+            <div id="cheatsheet-cards" class="cheat-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ACCESS & SECURITY -->
+      <section id="tab-access" class="tab-panel">
+        <div class="panel-scroll">
+          <div class="panel-section">
+            <div class="section-title-row">
+              <span class="c-amber">● Security &amp; External Access</span>
+              <button class="cli-mini-btn refresh-btn" data-target="access">refresh</button>
+            </div>
+            <div class="comment-line">// трафик: Телефон/ПК -> Cloudflare Tunnel -> Nginx (пароль) -> Python Terminal</div>
+            <div id="access-checklist" class="tree-box"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title-row">
+              <span class="c-cyan">● Как подключиться с телефона через интернет</span>
+            </div>
+            <div class="guide-box">
+              <p><span class="c-amber">[1]</span> Убедитесь, что в файле <code>.env</code> задан ваш логин/пароль (<code>LAB_USER</code> / <code>LAB_PASSWORD</code>) и токен <code>CLOUDFLARE_TUNNEL_TOKEN</code>.</p>
+              <p><span class="c-amber">[2]</span> В панели Cloudflare Zero Trust направьте ваш домен на внутренний адрес <code>http://nginx-proxy:80</code>.</p>
+              <p><span class="c-amber">[3]</span> Откройте ваш домен в браузере телефона — сначала появится окно входа (логин и пароль), а затем откроется этот терминал.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightweight File Preview Modal -->
+  <div id="file-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modal-filename" class="c-amber">file</span>
+        <button id="modal-close-btn" class="cli-mini-btn">[x] close</button>
+      </div>
+      <pre id="modal-content" class="modal-code"></pre>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

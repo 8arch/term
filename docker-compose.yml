@@ -1,0 +1,76 @@
+services:
+  docker-dind:
+    image: docker:27-dind
+    container_name: lab-docker-dind
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    volumes:
+      - dind_storage:/var/lib/docker
+    networks:
+      - lab_net
+    restart: unless-stopped
+
+  python-backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: lab-python-backend
+    depends_on:
+      - docker-dind
+    environment:
+      DOCKER_HOST: tcp://docker-dind:2375
+      WORKSPACE_DIR: /workspace
+      BASIC_AUTH_ENABLED: "true"
+      CLOUDFLARE_TUNNEL_TOKEN_SET: "${CLOUDFLARE_TUNNEL_TOKEN:+true}"
+    volumes:
+      - ./workspace:/workspace
+      - ./frontend:/app/frontend:ro
+    networks:
+      - lab_net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  nginx-proxy:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: lab-nginx-proxy
+    depends_on:
+      python-backend:
+        condition: service_healthy
+    environment:
+      LAB_USER: ${LAB_USER:-admin}
+      LAB_PASSWORD: ${LAB_PASSWORD:?Please set LAB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${LAB_PORT:-8080}:80"
+    networks:
+      - lab_net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  cloudflared-tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: lab-cloudflared-tunnel
+    depends_on:
+      - nginx-proxy
+    command: tunnel --metrics 0.0.0.0:2000 --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    networks:
+      - lab_net
+    restart: unless-stopped
+
+volumes:
+  dind_storage:
+
+networks:
+  lab_net:
+    driver: bridge
